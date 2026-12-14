@@ -1,55 +1,66 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            Create Task — {{ $project->name }}
-        </h2>
-    </x-slot>
+    <div class="py-8">
+        <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+            <a href="{{ route('projects.tasks.index', $project) }}"
+               class="inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-slate-500 transition hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+                Back to tasks
+            </a>
 
-    <div class="py-12">
-        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900 dark:text-gray-100">
+            <h1 class="mt-3 text-3xl font-bold tracking-tight text-slate-900">
+                New task
+            </h1>
 
-                    <form method="POST" action="{{ route('projects.tasks.store', $project) }}">
-                        @csrf
+            <p class="mt-1 text-sm text-slate-500">
+                Adding to
+                <a href="{{ route('projects.tasks.index', $project) }}"
+                   class="rounded-md font-semibold text-slate-700 transition hover:text-signalIndigo focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">
+                    {{ $project->name }}
+                </a>
+            </p>
 
+            <div class="mt-6 rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <form method="POST" action="{{ route('projects.tasks.store', $project) }}" class="space-y-6 p-6 sm:p-8">
+                    @csrf
+
+                    <div>
+                        <x-input-label for="title" :value="__('Task title')" />
+
+                        <x-text-input
+                            id="title"
+                            name="title"
+                            type="text"
+                            class="mt-1 block w-full"
+                            :value="old('title')"
+                            placeholder="e.g. Draft the homepage copy"
+                            required
+                            autofocus
+                        />
+
+                        <x-input-error :messages="$errors->get('title')" class="mt-2" />
+                    </div>
+
+                    <div>
+                        <x-input-label for="description" :value="__('Description')" />
+
+                        <x-textarea
+                            id="description"
+                            name="description"
+                            rows="4"
+                            class="mt-1 block w-full"
+                            placeholder="Add any details someone picking this up should know."
+                        >{{ old('description') }}</x-textarea>
+
+                        <x-input-error :messages="$errors->get('description')" class="mt-2" />
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                         <div>
-                            <x-input-label for="title" :value="__('Task Title')" />
+                            <x-input-label for="assigned_to" :value="__('Assign to')" />
 
-                            <x-text-input
-                                id="title"
-                                name="title"
-                                type="text"
-                                class="mt-1 block w-full"
-                                :value="old('title')"
-                                required
-                                autofocus
-                            />
-
-                            <x-input-error :messages="$errors->get('title')" class="mt-2" />
-                        </div>
-
-                        <div class="mt-4">
-                            <x-input-label for="description" :value="__('Description')" />
-
-                            <textarea
-                                id="description"
-                                name="description"
-                                rows="4"
-                                class="mt-1 block w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                            >{{ old('description') }}</textarea>
-
-                            <x-input-error :messages="$errors->get('description')" class="mt-2" />
-                        </div>
-
-                        <div class="mt-4">
-                            <x-input-label for="assigned_to" :value="__('Assign To')" />
-
-                            <select
-                                id="assigned_to"
-                                name="assigned_to"
-                                class="mt-1 block w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                            >
+                            <x-select id="assigned_to" name="assigned_to" class="mt-1 block w-full">
                                 <option value="">Unassigned</option>
 
                                 @foreach ($users as $user)
@@ -58,47 +69,13 @@
                                         {{ $user->name }}
                                     </option>
                                 @endforeach
-                            </select>
+                            </x-select>
 
                             <x-input-error :messages="$errors->get('assigned_to')" class="mt-2" />
                         </div>
 
-                        <div class="mt-4">
-                            <x-input-label for="status" :value="__('Status')" />
-
-                            <select
-                                id="status"
-                                name="status"
-                                class="mt-1 block w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                                required
-                            >
-                                <option value="todo" @selected(old('status', 'todo') === 'todo')>To Do</option>
-                                <option value="in_progress" @selected(old('status') === 'in_progress')>In Progress</option>
-                                <option value="done" @selected(old('status') === 'done')>Done</option>
-                            </select>
-
-                            <x-input-error :messages="$errors->get('status')" class="mt-2" />
-                        </div>
-
-                        <div class="mt-4">
-                            <x-input-label for="priority" :value="__('Priority')" />
-
-                            <select
-                                id="priority"
-                                name="priority"
-                                class="mt-1 block w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                                required
-                            >
-                                <option value="low" @selected(old('priority', 'medium') === 'low')>Low</option>
-                                <option value="medium" @selected(old('priority', 'medium') === 'medium')>Medium</option>
-                                <option value="high" @selected(old('priority') === 'high')>High</option>
-                            </select>
-
-                            <x-input-error :messages="$errors->get('priority')" class="mt-2" />
-                        </div>
-
-                        <div class="mt-4">
-                            <x-input-label for="due_date" :value="__('Due Date')" />
+                        <div>
+                            <x-input-label for="due_date" :value="__('Due date')" />
 
                             <x-text-input
                                 id="due_date"
@@ -111,42 +88,69 @@
                             <x-input-error :messages="$errors->get('due_date')" class="mt-2" />
                         </div>
 
-                        <div class="mt-4">
-                            <x-input-label :value="__('Tags')" />
+                        <div>
+                            <x-input-label for="status" :value="__('Status')" />
 
-                            <div class="mt-2 space-y-2">
-                                @foreach ($tags as $tag)
-                                    <label class="flex items-center gap-2">
-                                        <input
-                                            type="checkbox"
-                                            name="tags[]"
-                                            value="{{ $tag->id }}"
-                                            class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500"
-                                            @checked(in_array($tag->id, old('tags', [])))
-                                        >
+                            <x-select id="status" name="status" class="mt-1 block w-full" required>
+                                <option value="todo" @selected(old('status', 'todo') === 'todo')>To do</option>
+                                <option value="in_progress" @selected(old('status') === 'in_progress')>In progress</option>
+                                <option value="done" @selected(old('status') === 'done')>Done</option>
+                            </x-select>
 
-                                        <span class="text-sm">{{ $tag->name }}</span>
-                                    </label>
-                                @endforeach
-                            </div>
-
-                            <x-input-error :messages="$errors->get('tags')" class="mt-2" />
-                            <x-input-error :messages="$errors->get('tags.*')" class="mt-2" />
+                            <x-input-error :messages="$errors->get('status')" class="mt-2" />
                         </div>
 
-                        <div class="mt-6 flex items-center justify-end gap-4">
-                            <a href="{{ route('projects.tasks.index', $project) }}"
-                               class="text-sm text-gray-600 dark:text-gray-400 hover:underline">
-                                Cancel
-                            </a>
+                        <div>
+                            <x-input-label for="priority" :value="__('Priority')" />
 
-                            <x-primary-button>
-                                {{ __('Create Task') }}
-                            </x-primary-button>
+                            <x-select id="priority" name="priority" class="mt-1 block w-full" required>
+                                <option value="low" @selected(old('priority', 'medium') === 'low')>Low</option>
+                                <option value="medium" @selected(old('priority', 'medium') === 'medium')>Medium</option>
+                                <option value="high" @selected(old('priority') === 'high')>High</option>
+                            </x-select>
+
+                            <x-input-error :messages="$errors->get('priority')" class="mt-2" />
                         </div>
-                    </form>
+                    </div>
 
-                </div>
+                    <div>
+                        <x-input-label :value="__('Tags')" />
+
+                        <div class="mt-2 flex flex-wrap gap-2">
+                            @forelse ($tags as $tag)
+                                <label class="cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        name="tags[]"
+                                        value="{{ $tag->id }}"
+                                        class="peer sr-only"
+                                        @checked(in_array($tag->id, old('tags', [])))
+                                    >
+
+                                    <span class="inline-flex items-center rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:border-slate-200 hover:text-signalIndigoDeep peer-checked:border-indigo-300 peer-checked:bg-signalIndigoSoft peer-checked:text-signalIndigoDeep peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500 peer-focus-visible:ring-offset-2 coarse:py-2.5">
+                                        {{ $tag->name }}
+                                    </span>
+                                </label>
+                            @empty
+                                <p class="text-sm text-slate-500">No tags available.</p>
+                            @endforelse
+                        </div>
+
+                        <x-input-error :messages="$errors->get('tags')" class="mt-2" />
+                        <x-input-error :messages="$errors->get('tags.*')" class="mt-2" />
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-6">
+                        <a href="{{ route('projects.tasks.index', $project) }}"
+                           class="rounded-md px-2 py-1.5 text-sm font-medium text-slate-500 transition hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">
+                            Cancel
+                        </a>
+
+                        <x-primary-button>
+                            {{ __('Create task') }}
+                        </x-primary-button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>

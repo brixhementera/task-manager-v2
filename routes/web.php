@@ -30,16 +30,34 @@ Route::get('/dashboard', function () {
         'tasks' => (clone $tasksQuery)->count(),
         'completed' => (clone $tasksQuery)->where('status', 'done')->count(),
         'pending' => (clone $tasksQuery)->where('status', '!=', 'done')->count(),
+        'overdue' => (clone $tasksQuery)
+            ->where('status', '!=', 'done')
+            ->whereNotNull('due_date')
+            ->whereDate('due_date', '<', today())
+            ->count(),
     ];
 
     $recentProjects = Project::where('user_id', $user->id)
-        ->withCount('tasks')
+        ->withCount([
+            'tasks',
+            'tasks as done_tasks_count' => fn ($query) => $query->where('status', 'done'),
+        ])
         ->latest()
         ->take(5)
         ->get();
 
     return view('dashboard', compact('stats', 'recentProjects'));
 })->middleware(['auth', 'verified'])->name('dashboard');
+
+Route::get('/my-tasks', function () {
+    $tasks = Task::query()
+        ->where('assigned_to', Auth::id())
+        ->with(['project', 'tags'])
+        ->latest()
+        ->paginate(15);
+
+    return view('tasks.assigned', compact('tasks'));
+})->middleware(['auth', 'verified'])->name('tasks.assigned');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -48,6 +66,9 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::patch('projects/{project}/tasks/{task}/status', [TaskController::class, 'updateStatus'])
+        ->name('projects.tasks.status');
+
     Route::resource('projects', ProjectController::class);
     Route::resource('projects.tasks', TaskController::class);
 });

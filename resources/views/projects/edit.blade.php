@@ -1,75 +1,82 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            {{ __('Edit Project') }}
-        </h2>
-    </x-slot>
+    <div class="py-8">
+        <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+            <a href="{{ route('projects.show', $project) }}"
+               class="inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-slate-500 transition hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+                Back to project
+            </a>
 
-    <div class="py-12">
-        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900 dark:text-gray-100">
+            <h1 class="mt-3 text-3xl font-bold tracking-tight text-slate-900">
+                Edit project
+            </h1>
 
-                    <form method="POST" action="{{ route('projects.update', $project) }}">
-                        @csrf
-                        @method('PUT')
+            <p class="mt-1 text-sm text-slate-500">
+                Update the details for {{ $project->name }}.
+            </p>
 
-                        <div>
-                            <x-input-label for="name" :value="__('Project Name')" />
+            <div class="mt-6 rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <form method="POST" action="{{ route('projects.update', $project) }}" class="space-y-6 p-6 sm:p-8">
+                    @csrf
+                    @method('PUT')
 
-                            <x-text-input
-                                id="name"
-                                name="name"
-                                type="text"
-                                class="mt-1 block w-full"
-                                :value="old('name', $project->name)"
-                                required
-                                autofocus
-                            />
+                    <div>
+                        <x-input-label for="name" :value="__('Project name')" />
 
-                            <x-input-error :messages="$errors->get('name')" class="mt-2" />
-                        </div>
+                        <x-text-input
+                            id="name"
+                            name="name"
+                            type="text"
+                            class="mt-1 block w-full"
+                            :value="old('name', $project->name)"
+                            required
+                            autofocus
+                        />
 
-                        <div class="mt-4">
-                            <x-input-label for="description" :value="__('Description')" />
+                        <x-input-error :messages="$errors->get('name')" class="mt-2" />
+                    </div>
 
-                            <textarea
-                                id="description"
-                                name="description"
-                                rows="4"
-                                class="mt-1 block w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600 rounded-md shadow-sm"
-                            >{{ old('description', $project->description) }}</textarea>
+                    <div>
+                        <x-input-label for="description" :value="__('Description')" />
 
-                            <x-input-error :messages="$errors->get('description')" class="mt-2" />
-                        </div>
+                        <x-textarea
+                            id="description"
+                            name="description"
+                            rows="4"
+                            class="mt-1 block w-full"
+                            placeholder="What is this project about?"
+                        >{{ old('description', $project->description) }}</x-textarea>
 
-                        <div class="mt-4">
-                            <x-input-label for="deadline" :value="__('Deadline')" />
+                        <x-input-error :messages="$errors->get('description')" class="mt-2" />
+                    </div>
 
-                            <x-text-input
-                                id="deadline"
-                                name="deadline"
-                                type="date"
-                                class="mt-1 block w-full"
-                                :value="old('deadline', $project->deadline?->format('Y-m-d'))"
-                            />
+                    <div>
+                        <x-input-label for="deadline" :value="__('Deadline')" />
 
-                            <x-input-error :messages="$errors->get('deadline')" class="mt-2" />
-                        </div>
+                        <x-text-input
+                            id="deadline"
+                            name="deadline"
+                            type="date"
+                            class="mt-1 block w-full"
+                            :value="old('deadline', $project->deadline?->format('Y-m-d'))"
+                        />
 
-                        <div class="mt-6 flex items-center justify-end gap-4">
-                            <a href="{{ route('projects.index') }}"
-                               class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100">
-                                Cancel
-                            </a>
+                        <x-input-error :messages="$errors->get('deadline')" class="mt-2" />
+                    </div>
 
-                            <x-primary-button>
-                                {{ __('Update Project') }}
-                            </x-primary-button>
-                        </div>
-                    </form>
+                    <div class="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-6">
+                        <a href="{{ route('projects.show', $project) }}"
+                           class="rounded-md px-2 py-1.5 text-sm font-medium text-slate-500 transition hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">
+                            Cancel
+                        </a>
 
-                </div>
+                        <x-primary-button>
+                            {{ __('Save changes') }}
+                        </x-primary-button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>

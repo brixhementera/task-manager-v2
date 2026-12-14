@@ -23,7 +23,10 @@ class ProjectController extends Controller
         $user = Auth::user();
 
         $projects = $user->projects()
-            ->withCount('tasks')
+            ->withCount([
+                'tasks',
+                'tasks as done_tasks_count' => fn ($query) => $query->where('status', 'done'),
+            ])
             ->latest()
             ->paginate(10);
 
@@ -70,9 +73,18 @@ class ProjectController extends Controller
     {
         Gate::authorize('view', $project);
 
-        $project->loadCount('tasks');
+        $project->loadCount([
+            'tasks',
+            'tasks as done_tasks_count' => fn ($query) => $query->where('status', 'done'),
+        ]);
 
-        return view('projects.show', compact('project'));
+        $recentTasks = $project->tasks()
+            ->with('assignee')
+            ->latest()
+            ->take(5)
+            ->get();
+
+        return view('projects.show', compact('project', 'recentTasks'));
     }
 
     /**

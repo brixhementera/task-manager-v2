@@ -162,6 +162,24 @@ class TaskController extends Controller
     }
 
     /**
+     * Update only the status of the specified task.
+     */
+    public function updateStatus(Request $request, Project $project, Task $task): RedirectResponse
+    {
+        $this->ensureTaskBelongsToProject($project, $task);
+
+        Gate::authorize('update', $task);
+
+        $validated = $request->validate([
+            'status' => ['required', 'in:todo,in_progress,done'],
+        ]);
+
+        $task->update($validated);
+
+        return back()->with('success', 'Task status updated.');
+    }
+
+    /**
      * Remove the specified resource from storage.
      */
     public function destroy(Project $project, Task $task): RedirectResponse
